@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Noto+Serif:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+                  "secondary-fixed": "#e5e2e1",
+                  "outline": "#869580",
+                  "secondary": "#c8c6c5",
+                  "on-tertiary-fixed-variant": "#454747",
+                  "on-secondary": "#313030",
+                  "on-secondary-fixed": "#1c1b1b",
+                  "surface-dim": "#131313",
+                  "inverse-surface": "#e5e2e1",
+                  "on-error-container": "#ffdad6",
+                  "error-container": "#93000a",
+                  "surface-container-high": "#2a2a2a",
+                  "error": "#ffb4ab",
+                  "on-secondary-container": "#bab8b7",
+                  "tertiary-fixed-dim": "#c6c6c7",
+                  "inverse-primary": "#006e0a",
+                  "secondary-container": "#4a4949",
+                  "inverse-on-surface": "#313030",
+                  "on-tertiary-container": "#434545",
+                  "primary-fixed-dim": "#cfa53a",
+                  "surface-container-highest": "#353535",
+                  "surface-container-low": "#1c1b1b",
+                  "primary-fixed": "#f2d277",
+                  "on-tertiary": "#2f3131",
+                  "tertiary": "#cdcdcd",
+                  "on-primary-fixed-variant": "#005306",
+                  "on-primary-fixed": "#002201",
+                  "surface": "#131313",
+                  "primary-container": "#d4af37",
+                  "surface-variant": "#353535",
+                  "surface-container": "#20201f",
+                  "on-tertiary-fixed": "#1a1c1c",
+                  "on-primary-container": "#005105",
+                  "primary": "#e6c35a",
+                  "surface-tint": "#cfa53a",
+                  "tertiary-container": "#b1b2b2",
+                  "on-error": "#690005",
+                  "on-surface-variant": "#bccbb4",
+                  "outline-variant": "#3d4a39",
+                  "tertiary-fixed": "#e2e2e2",
+                  "on-primary": "#003a03",
+                  "surface-container-lowest": "#0e0e0e",
+                  "on-secondary-fixed-variant": "#474646",
+                  "surface-bright": "#393939",
+                  "on-surface": "#e5e2e1",
+                  "secondary-fixed-dim": "#c8c6c5",
+                  "background": "#131313",
+                  "on-background": "#e5e2e1"
+          },
+          "borderRadius": {
+                  "DEFAULT": "0.25rem",
+                  "lg": "0.5rem",
+                  "xl": "0.75rem",
+                  "full": "9999px"
+          },
+          "spacing": {
+                  "base": "8px",
+                  "lg": "40px",
+                  "md": "24px",
+                  "xs": "4px",
+                  "gutter": "20px",
+                  "margin": "24px",
+                  "sm": "12px",
+                  "xl": "64px"
+          },
+          "fontFamily": {
+                  "body-md": ["Manrope"],
+                  "label-lg": ["Manrope"],
+                  "label-sm": ["Manrope"],
+                  "display-lg": ["Noto Serif"],
+                  "body-lg": ["Manrope"],
+                  "headline-md": ["Noto Serif"],
+                  "headline-lg": ["Noto Serif"]
+          },
+          "fontSize": {
+                  "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                  "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                  "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                  "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                  "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                  "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                  "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .glass-card {
+      background: rgba(32, 32, 31, 0.7);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .hero-gradient {
+      background: linear-gradient(to bottom, rgba(19, 19, 19, 0.2) 0%, rgba(19, 19, 19, 0.9) 100%);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar Component -->
+<header class="sticky top-0 z-50 w-full border-b border-white/10 bg-black/80 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
+<nav class="flex justify-between items-center px-6 md:px-12 py-4 max-w-screen-2xl mx-auto">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-3 text-[#D4AF37]">
+<span class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/15 text-sm">🍽</span>
+<span class="text-2xl font-bold font-serif uppercase tracking-tighter">Eat Up Gourmet</span>
+</div>
+<div class="hidden md:flex items-center gap-6">
+<a class="text-[#D4AF37] border-b-2 border-[#D4AF37] pb-1 font-serif tracking-wide text-label-lg transition-all duration-300" href="#">Menu</a>
+<a class="text-white/70 font-serif tracking-wide text-label-lg hover:text-[#D4AF37] transition-all duration-300" href="#">Reservations</a>
+<a class="text-white/70 font-serif tracking-wide text-label-lg hover:text-[#D4AF37] transition-all duration-300" href="#">Private Dining</a>
+<a class="text-white/70 font-serif tracking-wide text-label-lg hover:text-[#D4AF37] transition-all duration-300" href="#">Our Story</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 text-white/70 hover:text-[#D4AF37] active:scale-95 transition-transform">
+<span class="material-symbols-outlined" data-icon="shopping_cart">shopping_cart</span>
+</button>
+<button class="p-2 text-white/70 hover:text-[#D4AF37] active:scale-95 transition-transform">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+</button>
+</div>
+</nav>
+</header>
+<main>
+<!-- Cinematic Hero Section -->
+<section class="relative h-[921px] w-full overflow-hidden flex items-center justify-center">
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover" data-alt="Cinematic wide shot of a luxury restaurant interior with dark obsidian walls, candlelit tables, and modern green accent lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjub_lsxBdwi9NTXAz2xkP23q-96J5Ljjg4-iIO7CIuMVDyX4wurd2DM2k0vTBpKKIsSIR25qUcbgUio2M-FxryRz-T34jDbuJ1bzcvQPagoIBUsPQRzIn3x3eyZmC3aEEj4i12Uw1MrR68mD7ZO7RsMUyCAZRE9BdX_ap7CFf61K4urOUYzuiyzAZd4WUWdf8ch81_V6KdOby4vhdzUXOjX0AQCfHmt3WXauR4IGduENnVTHts-1H8_xh_wTPS05Y_0YXg6ORzbTB"/>
+<div class="absolute inset-0 hero-gradient"></div>
+</div>
+<div class="relative z-10 text-center px-6 max-w-4xl">
+<div class="mb-gutter">
+<span class="text-primary tracking-[0.3em] font-label-lg uppercase mb-sm block">A New Era of Gastronomy</span>
+<h1 class="font-display-lg text-display-lg md:text-7xl mb-md text-on-background">Fine Dining Delivered.</h1>
+<p class="font-body-lg text-body-lg text-secondary max-w-2xl mx-auto mb-xl opacity-90">Experience the artistry of a Michelin-starred kitchen in the comfort of your private sanctuary. Curated excellence, brought to your door.</p>
+</div>
+<div class="flex flex-col sm:flex-row items-center justify-center gap-md">
+<button class="bg-primary-container text-on-primary-container px-xl py-md font-label-lg rounded-full hover:bg-primary transition-all duration-300 active:scale-95 shadow-[0_0_20px_rgba(212,175,55,0.3)]">
+            Order Now
+          </button>
+<button class="border border-white/20 text-on-background px-xl py-md font-label-lg rounded-full hover:bg-white/5 transition-all duration-300 active:scale-95 backdrop-blur-sm">
+            View Gallery
+          </button>
+</div>
+</div>
+</section>
+<!-- Chef's Specials Bento Grid / Carousel Mock -->
+<section class="py-xl px-6 md:px-12 max-w-screen-2xl mx-auto">
+<div class="flex justify-between items-end mb-xl">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-background mb-xs">Chef's Specials</h2>
+<p class="text-secondary font-body-md">Hand-selected seasonal masterpieces</p>
+</div>
+<div class="hidden md:flex gap-base">
+<button class="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center hover:bg-white/5 transition-colors">
+<span class="material-symbols-outlined" data-icon="chevron_left">chevron_left</span>
+</button>
+<button class="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center hover:bg-white/5 transition-colors text-primary">
+<span class="material-symbols-outlined" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-md">
+<!-- Item 1 -->
+<div class="glass-card rounded-xl overflow-hidden group cursor-pointer">
+<div class="h-80 overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="Extreme close-up of seared scallops with vibrant green herb oil and microgreens on a matte black ceramic plate" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMbabQg3JELRBQdw_3srKYIkikN5C6sv-N_lDPVqMt-u_PNZV5RhnE4UxNAgPV0XsmAnPcEocuM2CR1kzuBHgYDHCD9RPvyjOf44W82f-BFhKx7wF1axqacGa6U58RpNZQWtIkbYNBm8lmlD5vc9Dmu6DbzRNp-n1zf7KkrRssda6xLf4llTqXu5sGoqZRfaU42mu9ptxNslP7da8nr04ts_tAp1xZunmUc1wDGUnVjZFz66XFhTdu6r2Kt3vNYalFXhPx8JWWEMRr"/>
+<div class="absolute top-4 right-4">
+<span class="bg-primary/10 text-primary px-3 py-1 rounded-full text-label-sm border border-primary/20 backdrop-blur-md">Seasonal</span>
+</div>
+</div>
+<div class="p-md">
+<h3 class="font-headline-md text-headline-md text-on-background mb-xs">Obsidian Scallops</h3>
+<p class="text-secondary font-body-md line-clamp-2">Hand-dived scallops, squid ink emulsification, sea grapes.</p>
+<div class="mt-md flex justify-between items-center">
+<span class="text-primary font-headline-md">$42</span>
+<button class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary-container hover:text-on-primary-container transition-all">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="glass-card rounded-xl overflow-hidden group cursor-pointer">
+<div class="h-80 overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="Artfully plated Wagyu beef tenderloin with truffle shavings and a glossy reduction, moody spotlight lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC83Ex7p8E5RH_ijJfDIpf6YRgN-y4fhIXI94_5G2eu7U3nIbCmTeZ40WPf94xEaW9fZZHp1qh5_5Flsm5smVsjtSjctLC37c3DFwmX_H3N6dW4lVXlqu82YTRIkU5rFpkXcjUXcCspYKo6kfjLiQH0t9R2vG4YEUOLp0vqo4UittXclstVrcDavWAD-nHMyHy1DxIKCeBpN_pJ8Zqd-VgPwGoV64rSuQ2TPXA3gxNPArsoREK3FFe5ACvcTHcUh3GFl_L7_djAeJoY"/>
+</div>
+<div class="p-md">
+<h3 class="font-headline-md text-headline-md text-on-background mb-xs">Wagyu Reserve</h3>
+<p class="text-secondary font-body-md line-clamp-2">A5 Kagoshima Wagyu, shaved Perigord truffles, bone marrow jus.</p>
+<div class="mt-md flex justify-between items-center">
+<span class="text-primary font-headline-md">$120</span>
+<button class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary-container hover:text-on-primary-container transition-all">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="glass-card rounded-xl overflow-hidden group cursor-pointer">
+<div class="h-80 overflow-hidden relative">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="Deconstructed dessert with vibrant lime mousse, gold leaf, and edible flowers on a dark slate board" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDiJHiZSye2rBFJxPHA9lLtSoornxoi-GpwJErmgrenz464XNeKDqzb2fe6wMNAhe6U7msfGt8xGdb9TslaM6Gzl3jwpislBZAx7_1sxlRniXkrWHEK1DMXOmuN1FzT_qsGTrucrj0jy91cg0-P8dv3EF1pLXqzk3MTugwqsAQdR_CC3MTclpeNl0Fy2pHKZbpDOE-QbkzmfjZdlaltMPvVGqR6vffPam0uARdbgYsWvXjf-Pl3ENgeK1BDZ5S9dy6MEgxE5Co-nb_a"/>
+<div class="absolute top-4 right-4">
+<span class="bg-primary/10 text-primary px-3 py-1 rounded-full text-label-sm border border-primary/20 backdrop-blur-md">Vegan</span>
+</div>
+</div>
+<div class="p-md">
+<h3 class="font-headline-md text-headline-md text-on-background mb-xs">Emerald Spheres</h3>
+<p class="text-secondary font-body-md line-clamp-2">Lime basil mousse, nitrogen-frozen botanicals, edible gold.</p>
+<div class="mt-md flex justify-between items-center">
+<span class="text-primary font-headline-md">$28</span>
+<button class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary-container hover:text-on-primary-container transition-all">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- About Us Section -->
+<section class="py-xl bg-surface-container-lowest">
+<div class="max-w-screen-2xl mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-2 gap-xl items-center">
+<div class="relative">
+<div class="aspect-[4/5] rounded-xl overflow-hidden border border-white/5">
+<img class="w-full h-full object-cover" data-alt="Portrait of a head chef in a dark modern kitchen, expertly plating a dish with precision using tweezers, dramatic lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDFSbhA2DoF0DQru_opX08BlIJ0XXbb-M3FHgISjHddv948h1tNcEqM_CinYy_7QDWc11M5rry5gM_ZDwT7y4M5Ma5kBMuMANiLmDFdW2c-uj1JwFJSXp3QRWgDvwMWPjcWsUvuyUwFZFqJaIKsrx5eK7EryFISio9eE1kLs2_JaoeXROq86vq4ODO1TxaJdIvCpdrhq4JE0o5M_2jUcNbG-Xd2SC83755ZpQRPSlJOskNqK2QwajAwk2PgxKTP3qj6b7EbGMpRjWMp"/>
+</div>
+<div class="absolute -bottom-10 -right-10 hidden md:block w-64 glass-card p-md rounded-xl">
+<div class="text-primary font-headline-md mb-xs">15 Years</div>
+<p class="text-secondary text-label-sm">Of culinary excellence and Michelin-level standards across three continents.</p>
+</div>
+</div>
+<div class="lg:pl-xl">
+<span class="text-primary tracking-widest font-label-lg uppercase mb-sm block">Our Heritage</span>
+<h2 class="font-display-lg text-display-lg mb-md text-on-background">The Art of the Noir Dinner.</h2>
+<p class="font-body-lg text-body-lg text-secondary mb-gutter">Founded on the principle that exceptional food should not be confined to a dining room. Eat Up Gourmet brings the meticulous detail of avant-garde gastronomy to your doorstep.</p>
+<p class="font-body-md text-body-md text-on-surface-variant mb-xl">Every dish is prepared a la minute using zero-mile sourcing and traditional techniques fused with modern molecular gastronomy. We don't just deliver food; we deliver a premium service experience defined by punctuality and poise.</p>
+<div class="grid grid-cols-2 gap-md">
+<div class="flex items-start gap-sm">
+<span class="material-symbols-outlined text-primary" data-icon="restaurant">restaurant</span>
+<div>
+<div class="font-label-lg text-on-background">Artisan Quality</div>
+<div class="text-label-sm text-secondary">Crafted by master chefs</div>
+</div>
+</div>
+<div class="flex items-start gap-sm">
+<span class="material-symbols-outlined text-primary" data-icon="temp_preferences_custom">temp_preferences_custom</span>
+<div>
+<div class="font-label-lg text-on-background">Perfect Temp</div>
+<div class="text-label-sm text-secondary">Advanced thermal casing</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Testimonial / Experience Section -->
+<section class="py-xl px-6 md:px-12 text-center max-w-4xl mx-auto">
+<span class="material-symbols-outlined text-primary text-5xl mb-md" data-icon="format_quote">format_quote</span>
+<h2 class="font-headline-lg text-3xl md:text-4xl text-on-background mb-lg leading-relaxed italic">"An unparalleled experience. The Wagyu arrived at the perfect temperature, and the presentation was as if I were sitting in their flagship bistro."</h2>
+<div class="flex flex-col items-center">
+<div class="w-16 h-16 rounded-full overflow-hidden mb-sm border-2 border-primary">
+<img class="w-full h-full object-cover" data-alt="Portrait of a sophisticated diner in an elegant evening setting, soft focus background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8fN6Ts83N2YEDeY7aF_pfML9qOVJlI67dYTJLtOQQ6e06bWjX2WMSNMOvYjFuKe2Bhlk6JxNSI1_AhJk0-PwxxxSrTc9mOnNu_jMq7ZIX5pS_H4achjpKbp_cvkCfKeQNAbfGQwTAIdxaSheoTlzRuYk_dJ9pYPbXxpVqlUL1Q6QZzqiGZyuq4n7FfNcYghREnzRARnJuClorjfgO9rPVPnaYTVzAzBax-cazvMtm1pJZPAjpDk2rUfTmOwmbEt0T0dtZqwP5aNmz"/>
+</div>
+<div class="font-label-lg text-on-background uppercase tracking-widest">Julian Thorne</div>
+<div class="text-label-sm text-secondary">Food Critic, The Urban Plate</div>
+</div>
+</section>
+</main>
+<!-- Footer Component -->
+<footer class="w-full py-16 border-t border-white/5 bg-black">
+<div class="flex flex-col items-center gap-8 px-8 max-w-7xl mx-auto text-center">
+<div class="flex items-center gap-3 text-[#D4AF37] font-black text-2xl font-serif uppercase tracking-tighter">
+<span class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/15 text-sm">🍽</span>
+<span>Eat Up Gourmet</span>
+</div>
+<div class="flex flex-wrap justify-center gap-8">
+<a class="font-serif text-xs uppercase tracking-widest text-gray-500 hover:text-white transition-colors" href="#">Privacy</a>
+<a class="font-serif text-xs uppercase tracking-widest text-gray-500 hover:text-white transition-colors" href="#">Terms</a>
+<a class="font-serif text-xs uppercase tracking-widest text-gray-500 hover:text-white transition-colors" href="#">Allergens</a>
+<a class="font-serif text-xs uppercase tracking-widest text-gray-500 hover:text-white transition-colors" href="#">Contact</a>
+</div>
+<div class="flex gap-6 mt-4">
+<a class="text-gray-500 hover:text-[#D4AF37] transition-colors" href="#"><span class="material-symbols-outlined" data-icon="share">share</span></a>
+<a class="text-gray-500 hover:text-[#D4AF37] transition-colors" href="#"><span class="material-symbols-outlined" data-icon="public">public</span></a>
+<a class="text-gray-500 hover:text-[#D4AF37] transition-colors" href="#"><span class="material-symbols-outlined" data-icon="mail">mail</span></a>
+</div>
+<p class="font-serif text-xs uppercase tracking-widest text-gray-500 mt-8 opacity-100 hover:opacity-80">© 2024 Eat Up Gourmet. An Epicurean Noir Experience.</p>
+</div>
+</footer>
+</body></html>

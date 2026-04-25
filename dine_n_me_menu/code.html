@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(20, 20, 20, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .food-card-gradient {
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-fixed": "#e5e2e1",
+                        "outline": "#869580",
+                        "secondary": "#c8c6c5",
+                        "on-tertiary-fixed-variant": "#454747",
+                        "on-secondary": "#313030",
+                        "on-secondary-fixed": "#1c1b1b",
+                        "surface-dim": "#131313",
+                        "inverse-surface": "#e5e2e1",
+                        "on-error-container": "#ffdad6",
+                        "error-container": "#93000a",
+                        "surface-container-high": "#2a2a2a",
+                        "error": "#ffb4ab",
+                        "on-secondary-container": "#bab8b7",
+                        "tertiary-fixed-dim": "#c6c6c7",
+                        "inverse-primary": "#006e0a",
+                        "secondary-container": "#4a4949",
+                        "inverse-on-surface": "#313030",
+                        "on-tertiary-container": "#434545",
+                        "primary-fixed-dim": "#cfa53a",
+                        "surface-container-highest": "#353535",
+                        "surface-container-low": "#1c1b1b",
+                        "primary-fixed": "#f2d277",
+                        "on-tertiary": "#2f3131",
+                        "tertiary": "#cdcdcd",
+                        "on-primary-fixed-variant": "#005306",
+                        "on-primary-fixed": "#002201",
+                        "surface": "#131313",
+                        "primary-container": "#d4af37",
+                        "surface-variant": "#353535",
+                        "surface-container": "#20201f",
+                        "on-tertiary-fixed": "#1a1c1c",
+                        "on-primary-container": "#005105",
+                        "primary": "#e6c35a",
+                        "surface-tint": "#cfa53a",
+                        "tertiary-container": "#b1b2b2",
+                        "on-error": "#690005",
+                        "on-surface-variant": "#bccbb4",
+                        "outline-variant": "#3d4a39",
+                        "tertiary-fixed": "#e2e2e2",
+                        "on-primary": "#003a03",
+                        "surface-container-lowest": "#0e0e0e",
+                        "on-secondary-fixed-variant": "#474646",
+                        "surface-bright": "#393939",
+                        "on-surface": "#e5e2e1",
+                        "secondary-fixed-dim": "#c8c6c5",
+                        "background": "#131313",
+                        "on-background": "#e5e2e1"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "base": "8px",
+                        "lg": "40px",
+                        "md": "24px",
+                        "xs": "4px",
+                        "gutter": "20px",
+                        "margin": "24px",
+                        "sm": "12px",
+                        "xl": "64px"
+                    },
+                    "fontFamily": {
+                        "body-md": ["Manrope"],
+                        "label-lg": ["Manrope"],
+                        "label-sm": ["Manrope"],
+                        "display-lg": ["Noto Serif"],
+                        "body-lg": ["Manrope"],
+                        "headline-md": ["Noto Serif"],
+                        "headline-lg": ["Noto Serif"]
+                    },
+                    "fontSize": {
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background font-body-md overflow-x-hidden">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-50 w-full border-b border-white/10 bg-black/80 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
+<div class="flex justify-between items-center px-6 md:px-12 py-4 max-w-screen-2xl mx-auto">
+<div class="flex items-center gap-3 text-[#D4AF37]">
+<span class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/15 text-sm">🍽</span>
+<span class="text-2xl font-bold font-serif uppercase tracking-tighter">Eat Up Gourmet</span>
+</div>
+<nav class="hidden md:flex items-center gap-8 font-serif tracking-wide">
+<a class="text-[#D4AF37] border-b-2 border-[#D4AF37] pb-1 hover:text-[#D4AF37] transition-all duration-300 active:scale-95 transition-transform" href="#">Menu</a>
+<a class="text-white/70 hover:text-[#D4AF37] transition-all duration-300 active:scale-95 transition-transform" href="#">Reservations</a>
+<a class="text-white/70 hover:text-[#D4AF37] transition-all duration-300 active:scale-95 transition-transform" href="#">Private Dining</a>
+<a class="text-white/70 hover:text-[#D4AF37] transition-all duration-300 active:scale-95 transition-transform" href="#">Our Story</a>
+</nav>
+<div class="flex items-center gap-6">
+<div class="hidden lg:flex items-center bg-white/5 rounded-full px-4 py-2 border border-white/10">
+<span class="material-symbols-outlined text-outline text-sm mr-2" data-icon="search">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-label-sm w-32 placeholder-white/30 text-white" placeholder="Search menu..." type="text"/>
+</div>
+<div class="flex items-center gap-4 text-[#D4AF37]">
+<button class="material-symbols-outlined hover:text-white transition-colors" data-icon="shopping_cart">shopping_cart</button>
+<button class="material-symbols-outlined hover:text-white transition-colors" data-icon="person">person</button>
+</div>
+</div>
+</div>
+</header>
+<main class="min-h-screen max-w-screen-2xl mx-auto px-6 md:px-12 py-xl">
+<!-- Hero Section Header -->
+<div class="mb-xl text-center md:text-left">
+<h1 class="font-display-lg text-display-lg mb-base text-white">Culinary Masterpieces</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">A curated selection of epicurean delights, meticulously crafted with seasonal ingredients and modern techniques.</p>
+</div>
+<div class="flex flex-col lg:flex-row gap-xl">
+<!-- Sidebar Navigation -->
+<aside class="w-full lg:w-64 shrink-0">
+<div class="sticky top-28 space-y-md">
+<div class="text-label-sm uppercase tracking-widest text-outline mb-sm font-bold">Categories</div>
+<nav class="flex flex-row lg:flex-col overflow-x-auto lg:overflow-x-visible pb-4 lg:pb-0 gap-base no-scrollbar">
+<button class="px-md py-sm rounded-lg bg-primary-container text-on-primary-container font-label-lg whitespace-nowrap text-left transition-all">All Courses</button>
+<button class="px-md py-sm rounded-lg hover:bg-white/5 text-on-surface-variant font-label-lg whitespace-nowrap text-left transition-all">Appetizers</button>
+<button class="px-md py-sm rounded-lg hover:bg-white/5 text-on-surface-variant font-label-lg whitespace-nowrap text-left transition-all">Main Courses</button>
+<button class="px-md py-sm rounded-lg hover:bg-white/5 text-on-surface-variant font-label-lg whitespace-nowrap text-left transition-all">Signature Dishes</button>
+<button class="px-md py-sm rounded-lg hover:bg-white/5 text-on-surface-variant font-label-lg whitespace-nowrap text-left transition-all">Beverages</button>
+</nav>
+<div class="pt-xl hidden lg:block">
+<div class="glass-panel p-md rounded-xl">
+<span class="material-symbols-outlined text-primary mb-base" data-icon="auto_awesome" data-weight="fill">auto_awesome</span>
+<div class="font-headline-md text-headline-md text-white mb-xs">Chef's Choice</div>
+<p class="text-label-sm text-secondary mb-md">Try our Smoked Truffle Gnocchi, prepared fresh daily.</p>
+<button class="text-primary font-label-lg flex items-center gap-base hover:translate-x-1 transition-transform">
+                                Discover more <span class="material-symbols-outlined text-sm" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</aside>
+<!-- Menu Grid -->
+<section class="flex-grow">
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter lg:gap-md">
+<!-- Item 1 -->
+<div class="group relative bg-surface-container rounded-xl overflow-hidden shadow-lg border border-white/5 transition-transform duration-500 hover:-translate-y-2">
+<div class="aspect-[4/5] relative">
+<img alt="Pan-seared Salmon" class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-700" data-alt="Gourmet pan-seared salmon fillet with crispy skin, served on a bed of vibrant green asparagus with citrus emulsion and dramatic lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAVC5jamWdRZlcTuuSQpJRSCYf8azNzQkYFeOIfxgV_04JWmlGQId7FMWWGadimdphmi366_bjHvbiNjsTXGUXeHUC_6qMwAKKwBPkhUEK-fl7oxn9JH3S_KWUqpndfkFc4na0CFHSv8yochpe4lgaPQCSHFGDhIdbI01kmkBVVni6wlWVvYztO8MXgWtLTQY_LsQ8PD3uODxJa9XCgGeF_gt80pRDDEoM5YrDaEJbwrIh_1uh4qAkn2FVanjfg1SiBD1vk-YAEf1fB"/>
+<div class="absolute inset-0 food-card-gradient"></div>
+<div class="absolute top-4 right-4 bg-primary text-on-primary font-label-sm px-3 py-1 rounded-full">New</div>
+</div>
+<div class="absolute bottom-0 left-0 right-0 p-md">
+<div class="flex justify-between items-end mb-xs">
+<h3 class="font-headline-md text-headline-md text-white">Arctic Char Confit</h3>
+<span class="font-headline-md text-primary">$38</span>
+</div>
+<p class="text-on-surface-variant text-label-sm line-clamp-2 mb-md">Slow-cooked at 52°C, served with pickled radish, brown butter emulsion, and seasonal herbs.</p>
+<div class="flex gap-xs mb-md">
+<span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] uppercase font-bold tracking-widest border border-primary/20">Gluten-Free</span>
+<span class="px-2 py-0.5 rounded-full bg-white/5 text-white/50 text-[10px] uppercase font-bold tracking-widest border border-white/10">Chef's pick</span>
+</div>
+<button class="w-full py-3 bg-primary text-on-primary font-label-lg rounded-lg flex items-center justify-center gap-2 hover:bg-primary-fixed transition-colors active:scale-95 duration-200">
+<span class="material-symbols-outlined text-body-md" data-icon="add_shopping_cart">add_shopping_cart</span>
+                                Add to Cart
+                            </button>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="group relative bg-surface-container rounded-xl overflow-hidden shadow-lg border border-white/5 transition-transform duration-500 hover:-translate-y-2">
+<div class="aspect-[4/5] relative">
+<img alt="Truffle Risotto" class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-700" data-alt="Creamy artisan risotto topped with generous shavings of black truffle and a single gold leaf, moody bistro setting with candlelight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCoO3gcR7p44-nHsB-A5NMXL-ln4-xcu9-qnwLMN2RcVdVNVFlhGz64WOZPI1TmY5vv9wXmH1DMi_aLYaGPYJwSXn53QofrGzd3Rg0CviqTL9t4bAlHxIp6GUuyK6RYTB0ojhXwhw38aiJMj3Avf6yNdVVtJ2_R4zlYOq0nqsHaDUkR4PeOTJXQUmPG050lGA4pAh5kau7hwN8wG-PrZQ7ugNBMhU1bQoLhKKYLz-YO3VeKLqPswAFqdLRCZ45G52A4FcazokcfvLWF"/>
+<div class="absolute inset-0 food-card-gradient"></div>
+</div>
+<div class="absolute bottom-0 left-0 right-0 p-md">
+<div class="flex justify-between items-end mb-xs">
+<h3 class="font-headline-md text-headline-md text-white">Noir Truffle Risotto</h3>
+<span class="font-headline-md text-primary">$42</span>
+</div>
+<p class="text-on-surface-variant text-label-sm line-clamp-2 mb-md">Acquerello rice, 24-month aged parmesan, and freshly shaved Périgord black truffles.</p>
+<div class="flex gap-xs mb-md">
+<span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] uppercase font-bold tracking-widest border border-primary/20">Vegetarian</span>
+</div>
+<button class="w-full py-3 bg-primary text-on-primary font-label-lg rounded-lg flex items-center justify-center gap-2 hover:bg-primary-fixed transition-colors active:scale-95 duration-200">
+<span class="material-symbols-outlined text-body-md" data-icon="add_shopping_cart">add_shopping_cart</span>
+                                Add to Cart
+                            </button>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="group relative bg-surface-container rounded-xl overflow-hidden shadow-lg border border-white/5 transition-transform duration-500 hover:-translate-y-2">
+<div class="aspect-[4/5] relative">
+<img alt="Signature Cocktail" class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-700" data-alt="Exotic dark purple cocktail in a crystal coupe glass with a dramatic smoke bubble on top, set against a dark obsidian marble background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCF3pHpiuPLSQv59aNCvnJUpRVCI1Te48dxj2jH-GjZKjnF_ktHsflxkXzJNv-_fb1p3Qjb0qE8UvGDd1xOCe3KcQmiRv98d0oSkZ3Q2f8r7ZYJcCglJEyevgMnKVOtfV-IsJCx9_433Kk-CKb6dbXYdjAq5denipfhvSsAqDomVo3KwCKDUl55CAWjhROmwiAEn_WNrxoj8gOORVd7b7kD5F0MNSDW-gc4dRVLLy5O8Q0BrU7qnLUKtqPX0rvHYwG26CK9Ngig6oZ"/>
+<div class="absolute inset-0 food-card-gradient"></div>
+</div>
+<div class="absolute bottom-0 left-0 right-0 p-md">
+<div class="flex justify-between items-end mb-xs">
+<h3 class="font-headline-md text-headline-md text-white">Midnight Mist</h3>
+<span class="font-headline-md text-primary">$19</span>
+</div>
+<p class="text-on-surface-variant text-label-sm line-clamp-2 mb-md">Artisan gin infused with butterfly pea flower, lavender essence, and dry ice smoke.</p>
+<div class="flex gap-xs mb-md">
+<span class="px-2 py-0.5 rounded-full bg-white/5 text-white/50 text-[10px] uppercase font-bold tracking-widest border border-white/10">Signature</span>
+</div>
+<button class="w-full py-3 bg-primary text-on-primary font-label-lg rounded-lg flex items-center justify-center gap-2 hover:bg-primary-fixed transition-colors active:scale-95 duration-200">
+<span class="material-symbols-outlined text-body-md" data-icon="add_shopping_cart">add_shopping_cart</span>
+                                Add to Cart
+                            </button>
+</div>
+</div>
+<!-- Item 4 -->
+<div class="group relative bg-surface-container rounded-xl overflow-hidden shadow-lg border border-white/5 transition-transform duration-500 hover:-translate-y-2">
+<div class="aspect-[4/5] relative">
+<img alt="Wagyu Steak" class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-700" data-alt="Perfectly seared A5 Wagyu beef slices with marbled texture, seasoned with large salt flakes on a dark slate plate with microgreens." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBVrh3Xn83g6dpR7OclYbh0VbfPqi3IvAPAxOmJEBT-0ZM9WM1bQl8ryMF4_r8Eye_SbRL4Owc-b2THFYG4sn809SGPXNGBa28oPj7wVpLAuTFc-TUySn3KpybSAz8mgoOvKreX5wL4UnYZSAp03GmA3-ZI2sskKK4UxwPUm7iA7Y8WA52NvekwTilV39wBBJdN5ii3jiSIGKwJuVwbzLiGQ0gBiakD_ouUTlOE3af-e97EA9k1Zn0cQt8cOCs-soYEiEBRNJIrD-a_"/>
+<div class="absolute inset-0 food-card-gradient"></div>
+</div>
+<div class="absolute bottom-0 left-0 right-0 p-md">
+<div class="flex justify-between items-end mb-xs">
+<h3 class="font-headline-md text-headline-md text-white">A5 Wagyu Strips</h3>
+<span class="font-headline-md text-primary">$120</span>
+</div>
+<p class="text-on-surface-variant text-label-sm line-clamp-2 mb-md">Melt-in-your-mouth Kagoshima beef, served with smoked salt and wasabi emulsion.</p>
+<div class="flex gap-xs mb-md">
+<span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] uppercase font-bold tracking-widest border border-primary/20">Prime Cut</span>
+</div>
+<button class="w-full py-3 bg-primary text-on-primary font-label-lg rounded-lg flex items-center justify-center gap-2 hover:bg-primary-fixed transition-colors active:scale-95 duration-200">
+<span class="material-symbols-outlined text-body-md" data-icon="add_shopping_cart">add_shopping_cart</span>
+                                Add to Cart
+                            </button>
+</div>
+</div>
+<!-- Item 5 -->
+<div class="group relative bg-surface-container rounded-xl overflow-hidden shadow-lg border border-white/5 transition-transform duration-500 hover:-translate-y-2">
+<div class="aspect-[4/5] relative">
+<img alt="Dark Chocolate Dessert" class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-700" data-alt="Deconstructed dark chocolate fondant with raspberry coulis and gold leaf accents on a matte black plate, artistic food plating." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmNmFh14EX5ifpF67xYrjfVQZSjOxiqdIgFiq60qQAB3I_8nS_2ChclyBxnjxc_arGmeYKOcBvGZu8K-lf0UEGVmShhBaEAWmXTmuusnOhmdOBsQXWMdAenOy3aGADfLBn3qJhhOzT8bMVH_Gr23LK6G3kBTbgnIHKQgcqBOyH5ftoaYVSJhQ_CczYVaJ_ksss8DfDCi5MKivjIxYC4vzfcZmAEB5pU5KvOviX38VYSK4uBXk3I1D78EIdrNaPI7dlnzSxl75Me8D9"/>
+<div class="absolute inset-0 food-card-gradient"></div>
+</div>
+<div class="absolute bottom-0 left-0 right-0 p-md">
+<div class="flex justify-between items-end mb-xs">
+<h3 class="font-headline-md text-headline-md text-white">Obsidian Decay</h3>
+<span class="font-headline-md text-primary">$24</span>
+</div>
+<p class="text-on-surface-variant text-label-sm line-clamp-2 mb-md">70% dark chocolate dome, raspberry heart, cocoa soil, and edible gold.</p>
+<div class="flex gap-xs mb-md">
+<span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] uppercase font-bold tracking-widest border border-primary/20">Award Winning</span>
+</div>
+<button class="w-full py-3 bg-primary text-on-primary font-label-lg rounded-lg flex items-center justify-center gap-2 hover:bg-primary-fixed transition-colors active:scale-95 duration-200">
+<span class="material-symbols-outlined text-body-md" data-icon="add_shopping_cart">add_shopping_cart</span>
+                                Add to Cart
+                            </button>
+</div>
+</div>
+<!-- Item 6 -->
+<div class="group relative bg-surface-container rounded-xl overflow-hidden shadow-lg border border-white/5 transition-transform duration-500 hover:-translate-y-2">
+<div class="aspect-[4/5] relative">
+<img alt="Scallops" class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-700" data-alt="Pan-seared sea scallops with a golden crust, served with cauliflower puree and herb oil in a deep ceramic bowl, minimal lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC26YCrrwvKHl-xSYTAW5wJJgwoLQBWEo3Du54qN4dzcRTaYu7ZDOqH2zyVnchh8aafWyspmXPjpxjLd1LgpaviTRxKTnw4blM7PaPC5xuyMRJA_e3uJTSwLuUBW1pHELcb8hNLes3WchFIzSl9j69-J0M7gF9Ruon6HZd2V0g1hs0W0aCHSSvaQckOA578DeYC7s6kQwj1oIcduZK2oJ9zQiHEJ-iihhh1uLC3aWFzemC5L8Toh2S3X0USTVnhWwV1LMTBCmKlaT5D"/>
+<div class="absolute inset-0 food-card-gradient"></div>
+</div>
+<div class="absolute bottom-0 left-0 right-0 p-md">
+<div class="flex justify-between items-end mb-xs">
+<h3 class="font-headline-md text-headline-md text-white">Hokkaido Scallops</h3>
+<span class="font-headline-md text-primary">$32</span>
+</div>
+<p class="text-on-surface-variant text-label-sm line-clamp-2 mb-md">Hand-dived scallops, cauliflower silk, and burnt apple dressing.</p>
+<div class="flex gap-xs mb-md">
+<span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] uppercase font-bold tracking-widest border border-primary/20">Seafood</span>
+</div>
+<button class="w-full py-3 bg-primary text-on-primary font-label-lg rounded-lg flex items-center justify-center gap-2 hover:bg-primary-fixed transition-colors active:scale-95 duration-200">
+<span class="material-symbols-outlined text-body-md" data-icon="add_shopping_cart">add_shopping_cart</span>
+                                Add to Cart
+                            </button>
+</div>
+</div>
+</div>
+<!-- Load More Button -->
+<div class="mt-xl flex justify-center">
+<button class="px-xl py-md border border-white/20 text-white font-label-lg rounded-full hover:bg-white/10 transition-all flex items-center gap-md">
+                        Explore Full Menu
+                        <span class="material-symbols-outlined" data-icon="expand_more">expand_more</span>
+</button>
+</div>
+</section>
+</div>
+</main>
+<!-- Footer -->
+<footer class="w-full py-16 border-t border-white/5 bg-black">
+<div class="flex flex-col items-center gap-8 px-8 max-w-7xl mx-auto text-center">
+<div class="flex items-center gap-3 text-[#D4AF37] font-black text-2xl font-serif">
+<span class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/15 text-sm">🍽</span>
+<span>EAT UP GOURMET</span>
+</div>
+<div class="flex flex-wrap justify-center gap-8 font-serif text-xs uppercase tracking-widest">
+<a class="text-gray-500 hover:text-white transition-colors" href="#">Privacy</a>
+<a class="text-gray-500 hover:text-white transition-colors" href="#">Terms</a>
+<a class="text-gray-500 hover:text-white transition-colors" href="#">Allergens</a>
+<a class="text-gray-500 hover:text-white transition-colors" href="#">Contact</a>
+</div>
+<div class="flex gap-6 mt-4">
+<a class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-white/50 hover:text-primary hover:border-primary transition-all" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="share">share</span>
+</a>
+<a class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-white/50 hover:text-primary hover:border-primary transition-all" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="language">language</span>
+</a>
+<a class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-white/50 hover:text-primary hover:border-primary transition-all" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="mail">mail</span>
+</a>
+</div>
+<p class="font-serif text-xs uppercase tracking-widest text-gray-500">© 2024 Eat Up Gourmet. An Epicurean Noir Experience.</p>
+</div>
+</footer>
+<!-- FAB for quick cart access (Only on relevant screens) -->
+<button class="fixed bottom-8 right-8 w-16 h-16 bg-[#D4AF37] text-on-primary-container rounded-full shadow-2xl flex items-center justify-center group active:scale-95 transition-transform z-40">
+<span class="material-symbols-outlined text-2xl" data-icon="shopping_bag" data-weight="fill">shopping_bag</span>
+<span class="absolute -top-1 -right-1 w-6 h-6 bg-white text-black text-[10px] font-bold rounded-full flex items-center justify-center border-2 border-black">3</span>
+</button>
+</body></html>
