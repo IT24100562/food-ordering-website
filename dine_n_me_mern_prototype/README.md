@@ -9,27 +9,69 @@ Client presentation prototype for a restaurant ordering website.
 - Node.js: Runtime
 
 ## Project Structure
-- `server/` mock backend endpoints
-- `client/` React frontend
+- `backend/` mock backend endpoints
+- `frontend/` React frontend
+- `package.json` root scripts to run one or both servers
 
 ## Run Locally
 
+### 0) Install dependencies once
+```bash
+cd dine_n_me_mern_prototype
+npm install
+npm run install:all
+```
+
 ### 1) Start backend
 ```bash
-cd server
-npm install
-npm run dev
+cd dine_n_me_mern_prototype
+npm run dev:backend
 ```
 Backend runs on `http://localhost:5000`
 
 ### 2) Start frontend
 Open a second terminal:
 ```bash
-cd client
-npm install
-npm run dev
+cd dine_n_me_mern_prototype
+npm run dev:frontend
 ```
 Frontend runs on `http://localhost:5173`
+
+### 3) Start both together (optional)
+```bash
+cd dine_n_me_mern_prototype
+npm run dev
+```
+
+## Pre-Deploy Check
+
+Run this before pushing to GitHub:
+
+```bash
+cd dine_n_me_mern_prototype
+npm install
+npm run install:all
+npm run verify
+```
+
+## Vercel Deployment
+
+This repository is configured for full-stack Vercel hosting:
+
+- Frontend: built from `frontend/` (Vite static build)
+- Backend API: served by serverless function at `api/index.js`
+
+The frontend API client defaults to:
+
+- local dev: `http://localhost:5000/api`
+- production (Vercel): `/api`
+
+Optional environment variable:
+
+- `VITE_API_BASE` (set this only if your API is hosted elsewhere)
+- Example file: `frontend/.env.example`
+
+Deploy from the `dine_n_me_mern_prototype` root in Vercel.
 
 ## Available API Endpoints
 - `GET /api/health`
