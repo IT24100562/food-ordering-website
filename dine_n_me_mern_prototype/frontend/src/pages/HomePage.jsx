@@ -1,14 +1,92 @@
 import { Link } from "react-router-dom";
-import { useEffect, useState } from "react";
-import { api } from "../api/client";
+import { useEffect, useRef, useState } from "react";
+import { api } from "../services/api";
+import { useCart } from "../context/CartContext";
+import { formatCurrency } from "../utils/currency";
+
+const orbitItems = [
+  { src: "/food-ring-1.jpg", alt: "Seasoned grilled chicken" },
+  { src: "/food-ring-2.jpg", alt: "Rice platter with chicken" },
+  { src: "/food-ring-3.jpg", alt: "Creamy yellow curry" },
+  { src: "/food-ring-4.jpg", alt: "Crispy fried bites" },
+  { src: "/food-ring-5.jpg", alt: "Vegetable stir fry with egg" },
+  { src: "/food-ring-6.jpg", alt: "Charred chicken platter" }
+];
+
+function FoodOrbit() {
+  const videoRef = useRef(null);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+
+  useEffect(() => {
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updatePreference = () => setPrefersReducedMotion(motionPreference.matches);
+
+    motionPreference.addEventListener("change", updatePreference);
+    return () => motionPreference.removeEventListener("change", updatePreference);
+  }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) {
+      return;
+    }
+
+    if (prefersReducedMotion) {
+      video.pause();
+      return;
+    }
+
+    video.play().catch((error) => {
+      if (error.name !== "NotAllowedError") {
+        console.error("Could not play the food showcase video.", error);
+      }
+    });
+  }, [prefersReducedMotion]);
+
+  return (
+    <div className="food-orbit" role="group" aria-label="Rotating signature food showcase">
+      <div className="food-orbit-ring">
+        {orbitItems.map((item, index) => (
+          <div className={`food-orbit-item orbit-${index + 1}`} key={item.src}>
+            <img src={item.src} alt={item.alt} loading="lazy" />
+          </div>
+        ))}
+      </div>
+      <div className="food-orbit-center">
+        <video
+          ref={videoRef}
+          autoPlay={!prefersReducedMotion}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          poster="/about-food-featured.svg"
+          aria-label="Dine n me signature dish video"
+        >
+          <source src="/ring-center.mp4" type="video/mp4" />
+        </video>
+      </div>
+    </div>
+  );
+}
 
 function HomePage() {
   const [restaurant, setRestaurant] = useState(null);
   const [highlights, setHighlights] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const { addItem } = useCart();
 
   useEffect(() => {
-    api.getRestaurant().then(setRestaurant).catch(console.error);
-    api.getMenu().then((items) => setHighlights(items.slice(0, 3))).catch(console.error);
+    Promise.all([api.getRestaurant(), api.getMenu()])
+      .then(([restaurantData, items]) => {
+        setRestaurant(restaurantData);
+        setHighlights(items.slice(0, 3));
+      })
+      .catch((requestError) => setError(requestError.message))
+      .finally(() => setLoading(false));
   }, []);
 
   const spotlight = highlights[0];
@@ -23,7 +101,6 @@ function HomePage() {
           loop
           playsInline
           preload="metadata"
-          poster="/food-ring-center.jpg"
           aria-label="Hero background video"
         >
           <source src="/home-hero.mp4" type="video/mp4" />
@@ -37,8 +114,8 @@ function HomePage() {
               "Experience the artistry of a Michelin-starred kitchen in the comfort of your private sanctuary."}
           </p>
           <div className="hero-actions">
-            <Link to="/checkout" className="btn-primary pill">Order Now</Link>
-            <Link to="/menu" className="btn-secondary pill">View Gallery</Link>
+            <Link to="/menu" className="btn-primary pill">Order Now</Link>
+            <a href="/#story" className="btn-secondary pill">Our Story</a>
           </div>
         </div>
       </section>
@@ -55,18 +132,28 @@ function HomePage() {
           </div>
         </div>
         <div className="special-grid">
-          {highlights.map((item, index) => (
+          {loading ? <p className="subtle-copy">Loading chef selections...</p> : null}
+          {error ? <p className="error-message" role="alert">{error}</p> : null}
+          {!loading && !error && !highlights.length
+            ? <p className="empty-state">No chef selections are available right now.</p>
+            : null}
+          {highlights.map((item) => (
             <article className="special-card glass" key={item.id}>
               <img src={item.image} alt={item.name} loading="lazy" />
               <div className="special-body">
                 <div className="special-tag-wrap">
-                  <span className="special-tag">{index === 2 ? "Vegan" : "Seasonal"}</span>
+                  <span className="special-tag">{item.category}</span>
                 </div>
                 <h3>{item.name}</h3>
                 <p>{item.description}</p>
                 <div className="special-foot-row">
-                  <strong>${Math.max(8, Math.round(item.price / 80))}</strong>
-                  <button type="button" className="round-icon" aria-label="Add">
+                  <strong>{formatCurrency(item.price)}</strong>
+                  <button
+                    type="button"
+                    className="round-icon"
+                    aria-label={`Add ${item.name} to cart`}
+                    onClick={() => addItem(item.id)}
+                  >
                     <span className="material-symbols-outlined">add</span>
                   </button>
                 </div>
@@ -74,6 +161,19 @@ function HomePage() {
             </article>
           ))}
         </div>
+      </section>
+
+      <section className="food-orbit-showcase container-narrow" aria-labelledby="food-orbit-title">
+        <div className="food-orbit-copy">
+          <p className="eyebrow">Signature dishes showcase</p>
+          <h2 id="food-orbit-title">A taste of the extraordinary.</h2>
+          <p className="subtle-copy">
+            Explore a selection of dishes crafted with care, fresh ingredients and a little
+            Epicurean Noir flair.
+          </p>
+          <Link to="/menu" className="btn-secondary pill">Explore the Menu</Link>
+        </div>
+        <FoodOrbit />
       </section>
 
       <section className="heritage-block" id="story">
@@ -123,7 +223,7 @@ function HomePage() {
           <p className="eyebrow">Private dining at home</p>
           <h2>{spotlight ? `Tonight's Highlight: ${spotlight.name}` : "Reserve A Signature Experience"}</h2>
         </div>
-        <Link to="/checkout" className="btn-primary">Reserve Your Slot</Link>
+        <Link to="/menu" className="btn-primary">Explore the Menu</Link>
       </section>
     </main>
   );

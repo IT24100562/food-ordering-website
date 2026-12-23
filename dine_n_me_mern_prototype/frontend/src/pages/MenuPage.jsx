@@ -1,60 +1,59 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { api } from "../api/client";
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { api } from "../services/api";
+import { useCart } from "../context/CartContext";
+import { formatCurrency } from "../utils/currency";
 
 function MenuPage() {
+  const { category: categoryParam } = useParams();
   const [categories, setCategories] = useState([]);
   const [menu, setMenu] = useState([]);
-  const [activeCategory, setActiveCategory] = useState("All");
+  const [activeCategory, setActiveCategory] = useState(categoryParam || "All");
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const { addItem } = useCart();
 
   useEffect(() => {
-    api.getCategories().then(setCategories).catch(console.error);
+    api.getCategories().then(setCategories).catch((requestError) => setError(requestError.message));
   }, []);
 
   useEffect(() => {
+    setActiveCategory(categoryParam || "All");
     setLoading(true);
+    setError("");
     api
-      .getMenu(activeCategory)
+      .getMenu(categoryParam || "All")
       .then(setMenu)
-      .catch(console.error)
+      .catch((requestError) => setError(requestError.message))
       .finally(() => setLoading(false));
-  }, [activeCategory]);
-
-  const summary = useMemo(() => {
-    if (activeCategory === "All") {
-      return "A curated selection of epicurean delights, meticulously crafted with seasonal ingredients and modern techniques.";
-    }
-    return `Showing ${activeCategory} selections.`;
-  }, [activeCategory]);
+  }, [categoryParam]);
 
   return (
     <main className="menu-page container-narrow">
       <div className="menu-hero-copy">
         <h1>Culinary Masterpieces</h1>
-        <p className="subtle-copy">{summary}</p>
+        <p className="subtle-copy">
+          {activeCategory === "All"
+            ? "A curated selection of epicurean delights, meticulously crafted with seasonal ingredients and modern techniques."
+            : `Showing ${activeCategory} selections.`}
+        </p>
       </div>
 
       <div className="menu-layout">
         <aside className="menu-aside">
           <p className="sidebar-label">Categories</p>
           <div className="sidebar-stack">
-            <button
-              type="button"
-              className={activeCategory === "All" ? "category-btn active" : "category-btn"}
-              onClick={() => setActiveCategory("All")}
-            >
+            <Link to="/menu" className={activeCategory === "All" ? "category-btn active" : "category-btn"}>
               All Items
-            </button>
+            </Link>
             {categories.map((category) => (
-              <button
-                type="button"
+              <Link
+                to={`/categories/${encodeURIComponent(category)}`}
                 key={category}
                 className={activeCategory === category ? "category-btn active" : "category-btn"}
-                onClick={() => setActiveCategory(category)}
               >
                 {category}
-              </button>
+              </Link>
             ))}
           </div>
 
@@ -66,38 +65,41 @@ function MenuPage() {
         </aside>
 
         <section className="menu-main">
-          {loading ? <p className="subtle-copy">Loading menu...</p> : null}
+          {loading ? <p className="subtle-copy" role="status">Loading menu...</p> : null}
+          {error ? <p className="error-message" role="alert">{error}</p> : null}
           <div className="menu-card-grid">
-            {menu.map((item) => (
+            {!loading && !error && menu.map((item) => (
               <article key={item.id} className="menu-showcase-card">
                 <img src={item.image} alt={item.name} loading="lazy" />
                 <div className="menu-card-fade" />
                 <div className="menu-card-content">
                   <div className="menu-card-topline">
                     <h3>{item.name}</h3>
-                    <strong>${Math.max(8, Math.round(item.price / 80))}</strong>
+                    <strong>{formatCurrency(item.price)}</strong>
                   </div>
                   <p>{item.description}</p>
                   <div className="menu-tags">
                     <span>{item.category}</span>
-                    <span>Chef's pick</span>
                   </div>
-                  <Link to={`/menu/${item.id}`} className="btn-primary compact">Add to Cart</Link>
+                  <div className="menu-card-actions">
+                    <Link to={`/menu/${item.id}`} className="btn-secondary compact">Details</Link>
+                    <button type="button" className="btn-primary compact" onClick={() => addItem(item.id)}>
+                      Add to Cart
+                    </button>
+                  </div>
                 </div>
               </article>
             ))}
           </div>
-
-          <div className="menu-cta-row">
-            <button type="button" className="btn-secondary pill">Explore Full Menu</button>
-          </div>
+          {!loading && !error && !menu.length
+            ? <p className="empty-state">No dishes are available in this category yet.</p>
+            : null}
         </section>
       </div>
 
-      <button className="floating-cart" type="button" aria-label="Quick cart">
+      <Link to="/cart" className="floating-cart" aria-label="Open cart">
         <span className="material-symbols-outlined">shopping_bag</span>
-        <span className="badge">3</span>
-      </button>
+      </Link>
     </main>
   );
 }

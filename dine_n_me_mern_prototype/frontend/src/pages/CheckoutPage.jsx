@@ -1,203 +1,152 @@
-import { useEffect, useMemo, useState } from "react";
-import { api } from "../api/client";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useCart } from "../context/CartContext";
+import { api } from "../services/api";
+import { formatCurrency } from "../utils/currency";
+
+const initialCustomer = { name: "", phone: "", email: "", address: "", notes: "" };
 
 function CheckoutPage() {
-  const [menu, setMenu] = useState([]);
-  const [selectedId, setSelectedId] = useState("");
-  const [qty, setQty] = useState(1);
-  const [cart, setCart] = useState([]);
+  const { items, clearCart } = useCart();
+  const navigate = useNavigate();
+  const [customer, setCustomer] = useState(initialCustomer);
+  const [fulfillment, setFulfillment] = useState("delivery");
   const [preview, setPreview] = useState(null);
-  const [fulfillment, setFulfillment] = useState("Delivery");
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    api.getMenu().then((items) => {
-      setMenu(items);
-      if (items[0]) {
-        setSelectedId(items[0].id);
-        setCart([
-          { id: items[0].id, qty: 1 },
-          ...(items[1] ? [{ id: items[1].id, qty: 2 }] : [])
-        ]);
-      }
-    });
-  }, []);
-
-  useEffect(() => {
-    if (cart.length > 0) {
-      api.checkoutPreview({ items: cart }).then(setPreview).catch(console.error);
-    }
-  }, [cart]);
-
-  const selectedDish = useMemo(
-    () => menu.find((dish) => dish.id === selectedId),
-    [menu, selectedId]
-  );
-
-  const addToCart = () => {
-    if (!selectedId || qty < 1) {
+    if (!items.length) {
+      setPreview(null);
       return;
     }
 
-    setCart((prev) => {
-      const existing = prev.find((item) => item.id === selectedId);
-      if (existing) {
-        return prev.map((item) =>
-          item.id === selectedId ? { ...item, qty: item.qty + qty } : item
-        );
-      }
-      return [...prev, { id: selectedId, qty }];
-    });
+    let active = true;
+    setPreviewLoading(true);
+    setPreview(null);
+    setError("");
+    api.checkoutPreview({ items, fulfillment })
+      .then((result) => {
+        if (active) setPreview(result);
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError.message);
+      })
+      .finally(() => {
+        if (active) setPreviewLoading(false);
+      });
+
+    return () => { active = false; };
+  }, [items, fulfillment]);
+
+  const updateCustomer = (event) => {
+    setCustomer((current) => ({ ...current, [event.target.name]: event.target.value }));
   };
 
-  const subtotalLocal = useMemo(() => {
-    return cart.reduce((acc, item) => {
-      const dish = menu.find((entry) => entry.id === item.id);
-      return acc + (dish ? dish.price * item.qty : 0);
-    }, 0);
-  }, [cart, menu]);
+  const submitOrder = async (event) => {
+    event.preventDefault();
+    setError("");
+    setSubmitting(true);
+    try {
+      const order = await api.createOrder({ items, customer, fulfillment });
+      clearCart();
+      navigate(`/orders/${order.id}/confirmation`, { state: { order }, replace: true });
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (!items.length) {
+    return (
+      <main className="checkout-page container-narrow page-main">
+        <h1>Your cart is empty</h1>
+        <p className="subtle-copy">Add dishes before continuing to checkout.</p>
+        <Link to="/menu" className="btn-primary">Explore the Menu</Link>
+      </main>
+    );
+  }
 
   return (
-    <main className="checkout-page container-narrow">
+    <main className="checkout-page container-narrow page-main">
       <div className="checkout-head">
-        <h1>Secure Checkout</h1>
-        <div className="progress-bar"><span /></div>
-        <div className="progress-labels">
-          <span>Details</span>
-          <span className="active">Payment</span>
-          <span>Confirmation</span>
-        </div>
+        <p className="eyebrow">Almost there</p>
+        <h1>Checkout</h1>
+        <p className="subtle-copy">No payment is processed on this site.</p>
       </div>
-
       <div className="checkout-layout">
-        <section className="checkout-main-col">
+        <form className="checkout-main-col" onSubmit={submitOrder}>
           <section className="glass panel-section">
-            <h2><span className="material-symbols-outlined">local_shipping</span> Fulfillment Option</h2>
+            <h2>Fulfilment</h2>
             <div className="fulfillment-grid">
-              {[
-                { label: "Delivery", sub: "45 minutes" },
-                { label: "Pickup", sub: "20 minutes" }
-              ].map((option) => (
+              {["delivery", "pickup"].map((option) => (
                 <button
-                  key={option.label}
+                  key={option}
                   type="button"
-                  className={fulfillment === option.label ? "fulfillment-card active" : "fulfillment-card"}
-                  onClick={() => setFulfillment(option.label)}
+                  className={fulfillment === option ? "fulfillment-card active" : "fulfillment-card"}
+                  onClick={() => setFulfillment(option)}
                 >
                   <span className="material-symbols-outlined">
-                    {option.label === "Delivery" ? "delivery_dining" : "shopping_bag"}
+                    {option === "delivery" ? "delivery_dining" : "shopping_bag"}
                   </span>
-                  <strong>{option.label}</strong>
-                  <span>{option.sub}</span>
+                  <strong>{option === "delivery" ? "Delivery" : "Pickup"}</strong>
                 </button>
               ))}
             </div>
           </section>
 
           <section className="glass panel-section">
-            <div className="title-row">
-              <h2><span className="material-symbols-outlined">location_on</span> Delivery Address</h2>
-              <button type="button" className="link-btn">Add New</button>
-            </div>
-            <article className="address-card active">
-              <strong>Home</strong>
-              <p>1248 Noir Estates, Penthouse B</p>
-              <p>Downtown District, Vavuniya 10012</p>
-            </article>
-            <article className="address-card">
-              <strong>Office</strong>
-              <p>Studio 45, Creative Collective</p>
-              <p>East Side Hub, Vavuniya 10015</p>
-            </article>
+            <h2>Contact details</h2>
+            <label className="field-label" htmlFor="customer-name">Name</label>
+            <input id="customer-name" className="field-control" name="name" autoComplete="name" minLength="2" maxLength="80" required value={customer.name} onChange={updateCustomer} />
+            <label className="field-label" htmlFor="customer-phone">Phone</label>
+            <input id="customer-phone" className="field-control" name="phone" type="tel" autoComplete="tel" minLength="7" maxLength="20" pattern="[0-9+ ]{7,20}" required value={customer.phone} onChange={updateCustomer} />
+            <label className="field-label" htmlFor="customer-email">Email (optional)</label>
+            <input id="customer-email" className="field-control" name="email" type="email" autoComplete="email" value={customer.email} onChange={updateCustomer} />
+            {fulfillment === "delivery" ? (
+              <>
+                <label className="field-label" htmlFor="customer-address">Delivery address</label>
+                <textarea id="customer-address" className="field-control" name="address" autoComplete="street-address" minLength="5" maxLength="200" required rows="3" value={customer.address} onChange={updateCustomer} />
+              </>
+            ) : null}
+            <label className="field-label" htmlFor="customer-notes">Order notes (optional)</label>
+            <textarea id="customer-notes" className="field-control" name="notes" maxLength="500" rows="3" value={customer.notes} onChange={updateCustomer} />
           </section>
 
-          <section className="glass panel-section">
-            <h2><span className="material-symbols-outlined">payments</span> Payment Method</h2>
-            <div className="payment-grid">
-              <div>
-                <label className="field-label" htmlFor="card">Card Number</label>
-                <input id="card" className="field-control" placeholder="**** **** **** 4242" />
-              </div>
-              <div>
-                <label className="field-label" htmlFor="expiry">Expiry</label>
-                <input id="expiry" className="field-control" placeholder="MM/YY" />
-              </div>
-              <div>
-                <label className="field-label" htmlFor="cvv">CVV</label>
-                <input id="cvv" className="field-control" placeholder="***" />
-              </div>
-            </div>
-            <div className="quick-add-row">
-              <select
-                className="field-control"
-                value={selectedId}
-                onChange={(e) => setSelectedId(e.target.value)}
-              >
-                {menu.map((dish) => (
-                  <option key={dish.id} value={dish.id}>
-                    {dish.name} - LKR {dish.price.toLocaleString()}
-                  </option>
-                ))}
-              </select>
-              <input
-                className="field-control qty-mini"
-                type="number"
-                min="1"
-                max="10"
-                value={qty}
-                onChange={(e) => setQty(Number(e.target.value))}
-              />
-              <button type="button" className="btn-secondary" onClick={addToCart}>Add Item</button>
-            </div>
-            {selectedDish ? <p className="subtle-copy">{selectedDish.description}</p> : null}
-          </section>
-        </section>
+          {error ? <p className="error-message" role="alert">{error}</p> : null}
+          <button type="submit" className="btn-primary full glow" disabled={submitting || previewLoading || !preview}>
+            {submitting ? "Submitting order..." : "Place order"}
+          </button>
+        </form>
 
         <aside className="glass checkout-summary-panel">
           <h2>Order Summary</h2>
-          <ul className="cart-list detailed">
-            {cart.map((item) => {
-              const dish = menu.find((entry) => entry.id === item.id);
-              if (!dish) {
-                return null;
-              }
-              return (
-                <li key={item.id}>
-                  <img src={dish.image} alt={dish.name} />
-                  <div>
-                    <strong>{dish.name}</strong>
-                    <p>{dish.category}</p>
-                    <span>{item.qty}x</span>
-                  </div>
-                  <strong>${Math.max(8, Math.round((dish.price * item.qty) / 80))}.00</strong>
-                </li>
-              );
-            })}
-          </ul>
-
-          <div className="total-lines">
-            <p><span>Subtotal</span><span>${Math.max(8, Math.round(subtotalLocal / 80))}.00</span></p>
-            <p><span>{fulfillment} Fee</span><span>${fulfillment === "Delivery" ? "5" : "0"}.00</span></p>
-            <p><span>Service Charge</span><span>${Math.max(0, Math.round((preview?.serviceCharge || 0) / 80))}.00</span></p>
-          </div>
-
-          <p className="checkout-total">
-            <span>Total</span>
-            <strong>
-              ${Math.max(
-                8,
-                Math.round(((preview?.total || subtotalLocal) + (fulfillment === "Delivery" ? 350 : 0)) / 80)
-              )}.00
-            </strong>
-          </p>
-
-          <button
-            type="button"
-            className="btn-primary full glow"
-            onClick={() => api.checkoutPreview({ items: cart }).then(setPreview).catch(console.error)}
-          >
-            Place Order
-          </button>
-          <p className="subtle-copy center"><span className="material-symbols-outlined">lock</span> Secure encrypted transaction</p>
+          {previewLoading ? <p className="subtle-copy" role="status">Calculating order...</p> : null}
+          {preview ? (
+            <>
+              <ul className="cart-list detailed">
+                {preview.items.map((item) => (
+                  <li key={item.id}>
+                    <div>
+                      <strong>{item.name}</strong>
+                      <p>{item.quantity} × {formatCurrency(item.unitPrice)}</p>
+                    </div>
+                    <strong>{formatCurrency(item.subtotal)}</strong>
+                  </li>
+                ))}
+              </ul>
+              <div className="total-lines">
+                <p><span>Subtotal</span><span>{formatCurrency(preview.subtotal)}</span></p>
+                <p><span>Service charge</span><span>{formatCurrency(preview.serviceCharge)}</span></p>
+                <p><span>Delivery</span><span>{formatCurrency(preview.deliveryFee)}</span></p>
+              </div>
+              <p className="checkout-total">
+                <span>Total</span><strong>{formatCurrency(preview.total)}</strong>
+              </p>
+            </>
+          ) : !previewLoading && !error ? <p className="subtle-copy">Order totals will appear here.</p> : null}
         </aside>
       </div>
     </main>

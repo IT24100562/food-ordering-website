@@ -3,19 +3,19 @@ const API_BASE =
   (import.meta.env.DEV ? "http://localhost:5000/api" : "/api");
 
 async function request(path, options = {}) {
-  const res = await fetch(`${API_BASE}${path}`, {
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...options,
     headers: {
-      "Content-Type": "application/json",
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
       ...(options.headers || {})
-    },
-    ...options
+    }
   });
 
-  if (!res.ok) {
-    throw new Error(`Request failed: ${res.status}`);
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.message || `Request failed (${response.status}).`);
   }
-
-  return res.json();
+  return data;
 }
 
 export const api = {
@@ -23,10 +23,16 @@ export const api = {
   getCategories: () => request("/categories"),
   getMenu: (category = "All") =>
     request(`/menu${category && category !== "All" ? `?category=${encodeURIComponent(category)}` : ""}`),
-  getMenuItem: (id) => request(`/menu/${id}`),
+  getMenuItem: (id) => request(`/menu/${encodeURIComponent(id)}`),
   checkoutPreview: (payload) =>
     request("/checkout/preview", {
       method: "POST",
       body: JSON.stringify(payload)
-    })
+    }),
+  createOrder: (payload) =>
+    request("/orders", {
+      method: "POST",
+      body: JSON.stringify(payload)
+    }),
+  getOrder: (id) => request(`/orders/${encodeURIComponent(id)}`)
 };
