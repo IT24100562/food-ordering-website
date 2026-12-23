@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 const CartContext = createContext(null);
 const STORAGE_KEY = "dine-n-me-cart";
@@ -20,17 +20,22 @@ function readStoredCart() {
 
 export function CartProvider({ children }) {
   const [items, setItems] = useState(readStoredCart);
+  const [storageError, setStorageError] = useState("");
 
-  const updateItems = (updater) => {
-    setItems((current) => {
-      const next = updater(current);
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      return next;
-    });
-  };
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      setStorageError("");
+    } catch {
+      setStorageError("Your cart changed, but this browser could not save it for your next visit.");
+    }
+  }, [items]);
+
+  const updateItems = (updater) => setItems(updater);
 
   const value = useMemo(() => ({
     items,
+    storageError,
     addItem(id, quantity = 1) {
       updateItems((current) => {
         const existing = current.find((item) => item.id === id);
@@ -56,7 +61,7 @@ export function CartProvider({ children }) {
       updateItems(() => []);
     },
     itemCount: items.reduce((sum, item) => sum + item.quantity, 0)
-  }), [items]);
+  }), [items, storageError]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

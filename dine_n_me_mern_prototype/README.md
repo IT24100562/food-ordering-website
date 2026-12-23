@@ -1,57 +1,65 @@
 # Dine n me
 
-Full-stack food-ordering application using React, Vite, Express, and MongoDB. The frontend keeps the existing dark Epicurean Noir visual direction.
+Dine n me is a MERN restaurant-ordering portfolio application with the existing Epicurean Noir customer experience, a MongoDB-backed menu and order API, protected restaurant administration, guest checkout, cash payment, and an optional PayHere card checkout.
 
-## Project layout
+## Architecture
 
 ```text
-api/                         Vercel serverless API adapter
+api/
+  index.js                       Vercel serverless adapter
 backend/
+  scripts/                       Admin provisioning and catalogue seed scripts
   src/
-    config/                  MongoDB connection and runtime configuration
-    controllers/             HTTP request/response handlers
-    data/                    Static restaurant and menu catalogue
-    middleware/              Async and centralized error handling
-    models/                  Mongoose persistence models
-    routes/                  Express endpoint definitions
-    services/                Menu and order business logic
-    utils/                   Pricing and HTTP error helpers
-    validators/              Request validation and unit tests
-    app.js                   Express application and middleware
-    index.js                 Local API server entry point
+    config/                      MongoDB and GridFS configuration
+    controllers/                 HTTP request/response handlers
+    data/                        Local-development fallback catalogue
+    middleware/                  Admin auth, image upload, errors, async wrapper
+    models/                      Admin, category, food, coupon, order, payment event
+    routes/                      Public, order, payment, and admin endpoints
+    services/                    Catalogue, order, payment, admin, and GridFS image logic
+    utils/                       Pricing, PayHere signatures, HTTP errors
+    validators/                  Checkout and admin input validation
+    app.js                       Express middleware and route mounting
+    index.js                     Local API entry point
 frontend/
-  public/                    Public images, video, and favicon
+  public/                         Existing images and video
   src/
-    components/
-      cart/                  Cart line items
-      layout/                Shared site header and footer
-    context/                 Persistent shared cart state
-    pages/                   Home, menu, item, cart, checkout, confirmation
-    services/                Centralized API client
-    utils/                   Shared display helpers
-    App.jsx                  Frontend route tree
-    main.jsx                 React entry point
-    styles.css               Epicurean Noir global styling
+    components/                   Shared cart and layout UI
+    context/                      Persistent guest cart
+    pages/                        Customer pages, tracking, and admin dashboard
+    services/                     Centralized public API client
+    styles.css                    Epicurean Noir customer styles
+    admin.css                     Responsive admin styles
 ```
 
-## Features
+The public catalogue is read from MongoDB when connected. The sample menu is used only as a local-development fallback when MongoDB is unavailable. Use the seed script to create the initial database categories and dishes; production does not silently substitute sample catalogue data.
 
-- Restaurant home, category-filtered menu, and menu-item detail pages.
-- Shared cart with browser persistence, quantity changes, and item removal.
-- Delivery or pickup checkout with contact/address validation.
-- Server-calculated order totals; submitted prices and totals are never trusted.
-- MongoDB-backed order creation and confirmation lookup.
-- Health endpoint, configurable CORS, security headers, request-size limit, and centralized API errors.
-- No payment gateway and no collection of card data.
+## Implemented features
 
-The menu catalogue currently lives in `backend/src/data/mockData.js`; orders are stored in MongoDB. Order placement is explicitly unavailable unless MongoDB is connected. The preview endpoint can calculate a checkout estimate without saving an order.
+- Customer home, searchable menu, categories, dish details, cart, quantity changes, and removal.
+- Guest checkout for delivery or pickup, including server-validated contact details and order notes.
+- Server-calculated totals, service charge, delivery fee, coupon discounts, duplicate-line consolidation, and per-item quantity limits.
+- Cash on delivery and cash at pickup; admin records cash collection only after fulfillment is complete.
+- Private order tracking uses a random access code; the database stores only its hash. Checkout requests are idempotent.
+- Admin sign-in uses a short-lived JWT in an HttpOnly cookie, CSRF request-header checks, login throttling, and active-admin checks.
+- Protected admin pages for food/category CRUD, GridFS image upload, order lifecycle, cash collection, coupon management, and paid-sales/popular-food analytics.
+- Food images are stored in the dedicated MongoDB GridFS bucket `foodImages`; public image URLs stream from the API. Legacy external image URLs remain valid until an image is replaced.
+- Optional PayHere checkout redirects the customer to PayHere. Payment state changes only after the signed server notification is verified; browser return URLs do not prove payment. PayHere orders cannot enter fulfillment before verified payment.
+- Cloudinary uploads are server-side, admin-protected, limited to JPG/PNG/WebP up to 5 MB, and validate image signatures.
+- Helmet, configured CORS, request-size limits, rate limits, central error handling, MongoDB readiness reporting, and server-side validation.
 
-## Requirements and setup
+No card data is collected or stored by this application. Refund requests are not currently exposed in the admin UI. Older orders created before private tracking tokens were added cannot be looked up through the guest tracking endpoint.
+
+## Requirements
 
 - Node.js 20.19 or newer and npm.
-- MongoDB running locally or a MongoDB connection string for order persistence.
+- MongoDB Atlas or a local MongoDB replica set. Replica-set support is required for coupon reservations, category renames, and payment-notification transactions.
+- MongoDB storage capacity for GridFS food images.
+- PayHere merchant credentials and a publicly reachable HTTPS notification URL to enable online payments. PayHere domain approval is required for the merchant secret.
 
-From PowerShell at the project root:
+## Setup (PowerShell)
+
+From the project directory:
 
 ```powershell
 npm.cmd install
@@ -60,64 +68,108 @@ if (-not (Test-Path backend\.env)) { Copy-Item backend\.env.example backend\.env
 if (-not (Test-Path frontend\.env)) { Copy-Item frontend\.env.example frontend\.env }
 ```
 
-Edit `backend\.env` and set `MONGODB_URI` to your own MongoDB connection string. The example uses a local MongoDB database at `mongodb://127.0.0.1:27017/dine_n_me`. Keep real environment files private; `.env` files are ignored by Git.
+Set the required backend environment variables in `backend\.env` locally, or in your deployment provider's environment settings. Never commit `.env` files or put server secrets in `VITE_` variables.
 
-`frontend\.env` may remain unchanged for local development. Set `VITE_API_BASE` only when the API is hosted at a different base URL; the local default is `http://localhost:5000/api`.
+Required for the database and admin:
+
+- `MONGODB_URI`
+- `JWT_SECRET` (at least 32 characters of cryptographically random data)
+- `ADMIN_EMAIL`
+- `ADMIN_PASSWORD` (at least 12 characters; use a unique password)
+- `CORS_ORIGIN` (comma-separated browser origins when the API is cross-origin)
+
+Provision the initial admin and sample catalogue after MongoDB is configured:
+
+```powershell
+npm.cmd run admin:create --prefix backend
+npm.cmd run catalogue:seed --prefix backend
+```
+
+These commands write to the configured MongoDB database. They are intentionally not run as part of tests or builds.
+
+To generate a JWT signing secret locally without sharing it:
+
+```powershell
+node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"
+```
+
+### Optional external services
+
+To enable PayHere, configure these server-side variables:
+
+- `PAYHERE_MERCHANT_ID`
+- `PAYHERE_MERCHANT_SECRET`
+- `PAYHERE_SANDBOX` (`true` for sandbox; set `false` for live)
+- `PAYHERE_NOTIFY_URL` (public HTTPS URL ending in `/api/payments/payhere/notify`)
+- `FRONTEND_URL` (public frontend origin; return and cancel paths are derived from it)
+
+The PayHere merchant secret never leaves the backend. PayHere's live Merchant API refund service also requires separate App ID/App Secret credentials and PayHere IP allowlisting; automatic refunds are not implemented. Vercel's serverless outbound IP configuration must be reviewed with PayHere before enabling that service.
+
+Food image uploads require no separate provider credentials. Authenticated admins can upload JPG/JPEG, PNG, or WebP images up to 5 MB. Files and their metadata are stored in GridFS using the configured MongoDB database; food documents store only the GridFS file ID for newly uploaded images. The API streams images from `/api/food-images/:id`. Existing external image URLs are kept as legacy fallbacks and are not rewritten during this migration.
+
+The frontend displays whether PayHere is configured; cash checkout remains available if it is not.
+
+### Frontend API base
+
+`frontend\.env.example` contains the optional `VITE_API_BASE`. Leave it blank when the frontend and API are deployed together on Vercel. For a separately hosted API, set it to the API origin plus `/api`, and include the frontend origin in backend `CORS_ORIGIN`.
 
 ## Development
 
-Run both applications together:
+Run the backend and frontend together:
 
 ```powershell
 npm.cmd run dev
 ```
 
-Or run in separate terminals:
+Or use two terminals:
 
 ```powershell
 npm.cmd run dev:backend
 npm.cmd run dev:frontend
 ```
 
-The API listens on `http://localhost:5000`; Vite serves the frontend on `http://localhost:5173`.
+The local API is `http://localhost:5000`; Vite is `http://localhost:5173`. Vite proxies `/api` requests to the local backend so the browser uses the same origin during development.
 
 ## Verification
 
 ```powershell
-npm.cmd run verify
 npm.cmd test --prefix backend
+npm.cmd run build --prefix frontend
+npm.cmd run verify
 ```
 
-`verify` runs the production frontend build and backend unit tests. To check API health, open `http://localhost:5000/api/health`; the response reports whether MongoDB is connected.
+`verify` runs the production frontend build and backend unit tests. Tests cover HTTP routes, server-side pricing, cart input limits, note validation, image signature checks, PayHere signing/notification signatures, and payment-state transitions. Database transactions, Cloudinary uploads, and live PayHere callbacks require external services and are not exercised by the test suite.
 
-## Environment variables
+## API
 
-### Backend (`backend/.env`)
-
-| Variable | Purpose |
-| --- | --- |
-| `PORT` | Local API port (defaults to `5000`) |
-| `NODE_ENV` | Runtime environment |
-| `MONGODB_URI` | MongoDB connection string required for persisted orders |
-| `CORS_ORIGIN` | Comma-separated allowed browser origins; local Vite origin is allowed in development |
-
-### Frontend (`frontend/.env`)
-
-| Variable | Purpose |
-| --- | --- |
-| `VITE_API_BASE` | Optional API base URL; local and same-origin defaults are provided |
-
-Only `VITE_` variables are included in the frontend bundle. Never put secrets in frontend environment variables.
-
-## API endpoints
+### Customer
 
 - `GET /api/health`
 - `GET /api/restaurant`
 - `GET /api/categories`
-- `GET /api/menu?category=Chef%20Specials`
+- `GET /api/menu?category=...&q=...`
 - `GET /api/menu/:id`
 - `POST /api/checkout/preview`
 - `POST /api/orders`
-- `GET /api/orders/:id`
+- `GET /api/orders/:id` (requires `X-Order-Tracking-Token`)
+- `GET /api/payment-options`
+- `POST /api/payments/payhere/checkout`
+- `POST /api/payments/payhere/notify` (PayHere server callback)
 
-Order submission accepts menu item IDs and quantities plus customer contact, fulfillment, and notes. All prices, service charges, delivery fees, and totals are resolved or calculated on the server.
+### Admin (authenticated)
+
+- `POST /api/admin/login`, `GET /api/admin/me`, `POST /api/admin/logout`
+- `GET|POST|PATCH|DELETE /api/admin/foods`
+- `POST /api/admin/foods/:id/image`
+- `GET|POST|PATCH|DELETE /api/admin/categories`
+- `GET|POST|PATCH|DELETE /api/admin/coupons`
+- `GET /api/admin/orders`
+- `PATCH /api/admin/orders/:id/status`
+- `POST /api/admin/orders/:id/mark-cash-paid`
+- `GET /api/admin/analytics`
+
+## Vercel deployment
+
+The root `vercel.json` builds the Vite frontend and routes `/api/*` to `api/index.js`. Set deployment environment variables in Vercel; do not upload local `.env` files. Configure a public database URI, strong `JWT_SECRET`, admin setup values for the one-time provisioning process, Cloudinary values if uploads are required, PayHere values if card checkout is required, and exact production browser origins in `CORS_ORIGIN`.
+
+PayHere notifications cannot reach localhost; use a deployed HTTPS API or an HTTPS tunnel for sandbox verification. Vercel deployment and external-provider credentials have not been exercised from this workspace.

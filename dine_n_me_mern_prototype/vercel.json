@@ -1,5 +1,6 @@
 {
   "version": 2,
+  "installCommand": "npm run install:all",
   "builds": [
     {
       "src": "api/index.js",

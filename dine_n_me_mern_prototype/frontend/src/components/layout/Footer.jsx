@@ -6,6 +6,7 @@ function Footer() {
       <p className="footer-brand">DINE N ME</p>
       <div className="footer-links">
         <Link to="/menu">Menu</Link>
+        <Link to="/track-order">Track Order</Link>
         <a href="/#story">Our Story</a>
         <Link to="/cart">Your Cart</Link>
       </div>

@@ -9,6 +9,8 @@ function MenuPage() {
   const [categories, setCategories] = useState([]);
   const [menu, setMenu] = useState([]);
   const [activeCategory, setActiveCategory] = useState(categoryParam || "All");
+  const [search, setSearch] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const { addItem } = useCart();
@@ -18,15 +20,20 @@ function MenuPage() {
   }, []);
 
   useEffect(() => {
+    const timer = window.setTimeout(() => setSearchTerm(search.trim()), 250);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
     setActiveCategory(categoryParam || "All");
     setLoading(true);
     setError("");
     api
-      .getMenu(categoryParam || "All")
+      .getMenu(categoryParam || "All", searchTerm)
       .then(setMenu)
       .catch((requestError) => setError(requestError.message))
       .finally(() => setLoading(false));
-  }, [categoryParam]);
+  }, [categoryParam, searchTerm]);
 
   return (
     <main className="menu-page container-narrow">
@@ -65,6 +72,16 @@ function MenuPage() {
         </aside>
 
         <section className="menu-main">
+          <label className="menu-search-label" htmlFor="menu-search">Search the menu</label>
+          <input
+            id="menu-search"
+            className="field-control menu-search"
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search dishes or ingredients"
+            maxLength="100"
+          />
           {loading ? <p className="subtle-copy" role="status">Loading menu...</p> : null}
           {error ? <p className="error-message" role="alert">{error}</p> : null}
           <div className="menu-card-grid">
