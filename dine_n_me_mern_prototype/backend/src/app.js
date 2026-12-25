@@ -14,7 +14,7 @@ const app = express();
 const allowedOrigins = (process.env.CORS_ORIGIN || "").split(",").map((origin) => origin.trim()).filter(Boolean);
 if (process.env.NODE_ENV !== "production" && !allowedOrigins.includes("http://localhost:5173")) allowedOrigins.push("http://localhost:5173");
 app.disable("x-powered-by");
-if (process.env.NODE_ENV === "production") app.set("trust proxy", 1);
+if (process.env.VERCEL === "1" || process.env.NODE_ENV === "production") app.set("trust proxy", 1);
 app.use(helmet());
 app.use(cors({
   origin(origin, callback) {
