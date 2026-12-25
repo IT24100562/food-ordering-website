@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
 
@@ -7,6 +7,24 @@ function Navbar() {
   const { pathname } = useLocation();
   const isHomePage = pathname === "/";
   const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuButtonRef = useRef(null);
+
+  const closeMobileMenu = () => setMobileMenuOpen(false);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        closeMobileMenu();
+        menuButtonRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     if (!isHomePage) return undefined;
@@ -26,14 +44,14 @@ function Navbar() {
       <div className="top-inner">
         <div className="top-left">
           <Link to="/" className="brand-wordmark">Dine n me</Link>
-          <nav className="top-nav-links" aria-label="Main navigation">
-            <NavLink to="/menu" className={({ isActive }) => isActive ? "top-link active" : "top-link"}>
+          <nav id="primary-navigation" className={`top-nav-links${mobileMenuOpen ? " is-open" : ""}`} aria-label="Main navigation">
+            <NavLink to="/menu" className={({ isActive }) => isActive ? "top-link active" : "top-link"} onClick={closeMobileMenu}>
               Menu
             </NavLink>
-            <NavLink to="/track-order" className={({ isActive }) => isActive ? "top-link active" : "top-link"}>
+            <NavLink to="/track-order" className={({ isActive }) => isActive ? "top-link active" : "top-link"} onClick={closeMobileMenu}>
               Track Order
             </NavLink>
-            <a href="/#story" className="top-link">Our Story</a>
+            <a href="/#story" className="top-link" onClick={closeMobileMenu}>Our Story</a>
           </nav>
         </div>
         <div className="top-right">
@@ -41,6 +59,19 @@ function Navbar() {
             <span className="material-symbols-outlined">shopping_cart</span>
             <span>Cart ({itemCount})</span>
           </Link>
+          <button
+            ref={menuButtonRef}
+            type="button"
+            className="mobile-menu-toggle"
+            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="primary-navigation"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+          >
+            <span className="material-symbols-outlined" aria-hidden="true">
+              {mobileMenuOpen ? "close" : "menu"}
+            </span>
+          </button>
         </div>
       </div>
     </header>

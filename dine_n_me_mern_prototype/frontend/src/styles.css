@@ -142,6 +142,25 @@ h3 {
   gap: 10px;
 }
 
+.mobile-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.mobile-menu-toggle:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
 .top-search {
   display: flex;
   align-items: center;
@@ -1420,10 +1439,47 @@ h3 {
 @media (max-width: 760px) {
   .top-inner {
     padding: 12px 8px;
+    gap: 8px;
   }
 
   .top-nav-links {
     display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 51;
+    width: 100%;
+    flex-direction: column;
+    gap: 0;
+    padding: 8px 16px 14px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(0, 0, 0, 0.94);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 16px 28px rgba(0, 0, 0, 0.28);
+  }
+
+  .top-nav-links.is-open {
+    display: flex;
+  }
+
+  .top-nav-links .top-link {
+    display: block;
+    padding: 14px 4px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .top-nav-links .top-link:last-child {
+    border-bottom: 0;
+  }
+
+  .mobile-menu-toggle {
+    display: inline-flex;
+    flex: 0 0 42px;
+  }
+
+  .cart-nav-link {
+    white-space: nowrap;
   }
 
   .brand-wordmark {

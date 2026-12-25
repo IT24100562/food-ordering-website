@@ -43,9 +43,8 @@ The public catalogue is read from MongoDB when connected. The sample menu is use
 - Private order tracking uses a random access code; the database stores only its hash. Checkout requests are idempotent.
 - Admin sign-in uses a short-lived JWT in an HttpOnly cookie, CSRF request-header checks, login throttling, and active-admin checks.
 - Protected admin pages for food/category CRUD, GridFS image upload, order lifecycle, cash collection, coupon management, and paid-sales/popular-food analytics.
-- Food images are stored in the dedicated MongoDB GridFS bucket `foodImages`; public image URLs stream from the API. Legacy external image URLs remain valid until an image is replaced.
+- Admin food-image uploads are limited to JPG/PNG/WebP up to 5 MB and checked against file signatures. Images are stored in the dedicated MongoDB GridFS bucket `foodImages`; public image URLs stream from the API. Legacy external image URLs remain valid until an image is replaced.
 - Optional PayHere checkout redirects the customer to PayHere. Payment state changes only after the signed server notification is verified; browser return URLs do not prove payment. PayHere orders cannot enter fulfillment before verified payment.
-- Cloudinary uploads are server-side, admin-protected, limited to JPG/PNG/WebP up to 5 MB, and validate image signatures.
 - Helmet, configured CORS, request-size limits, rate limits, central error handling, MongoDB readiness reporting, and server-side validation.
 
 No card data is collected or stored by this application. Refund requests are not currently exposed in the admin UI. Older orders created before private tracking tokens were added cannot be looked up through the guest tracking endpoint.
@@ -138,7 +137,7 @@ npm.cmd run build --prefix frontend
 npm.cmd run verify
 ```
 
-`verify` runs the production frontend build and backend unit tests. Tests cover HTTP routes, server-side pricing, cart input limits, note validation, image signature checks, PayHere signing/notification signatures, and payment-state transitions. Database transactions, Cloudinary uploads, and live PayHere callbacks require external services and are not exercised by the test suite.
+`verify` runs the production frontend build and backend unit tests. Tests cover HTTP routes, server-side pricing, cart input limits, note validation, image signature checks, PayHere signing/notification signatures, and payment-state transitions. Database transactions, full GridFS upload/replacement behavior, and live PayHere callbacks require external services and are not exercised by the test suite.
 
 ## API
 
@@ -170,6 +169,6 @@ npm.cmd run verify
 
 ## Vercel deployment
 
-The root `vercel.json` builds the Vite frontend and routes `/api/*` to `api/index.js`. Set deployment environment variables in Vercel; do not upload local `.env` files. Configure a public database URI, strong `JWT_SECRET`, admin setup values for the one-time provisioning process, Cloudinary values if uploads are required, PayHere values if card checkout is required, and exact production browser origins in `CORS_ORIGIN`.
+The root `vercel.json` builds the Vite frontend and routes `/api/*` to `api/index.js`. Set deployment environment variables in Vercel; do not upload local `.env` files. Configure a public MongoDB replica-set URI with storage available for GridFS images, a strong `JWT_SECRET`, admin setup values for the one-time provisioning process, PayHere values if card checkout is required, and exact production browser origins in `CORS_ORIGIN`.
 
 PayHere notifications cannot reach localhost; use a deployed HTTPS API or an HTTPS tunnel for sandbox verification. Vercel deployment and external-provider credentials have not been exercised from this workspace.
